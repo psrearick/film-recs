@@ -29,7 +29,7 @@ class UpdateWatchProviders implements ShouldQueue
         $movieProviders = $getAllMovieProviders->get();
         $seriesProviders = $getAllSeriesProviders->get();
 
-        $providers = collect([...$movieProviders, ...$seriesProviders])->unique('tmdb_id')->toArray();
+        $providers = collect([...$movieProviders, ...$seriesProviders])->unique('tmdb_id')->values()->all();
 
         WatchProvider::upsert($providers, uniqueBy: ['tmdb_id'], update: ['name', 'logo_path']);
     }

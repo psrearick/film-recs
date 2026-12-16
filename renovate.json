@@ -1,13 +1,16 @@
 {
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": ["config:recommended"],
-    "schedule": ["before 6am on monday"],
+    "constraints": {
+        "php": "8.5.*"
+    },
+    "schedule": ["on monday"],
     "minimumReleaseAge": "14 days",
     "internalChecksFilter": "strict",
     "osvVulnerabilityAlerts": true,
     "lockFileMaintenance": {
         "enabled": true,
-        "schedule": ["before 6am on monday"]
+        "schedule": ["on monday"]
     },
     "packageRules": [
         {
