@@ -100,6 +100,40 @@ readonly class TmdbClient
     }
 
     /**
+     * @param  array<string, string>  $filters
+     * @return Collection<string, mixed>
+     *
+     * @throws ConnectionException
+     */
+    public function discoverMovies(array $filters, int $page = 1): Collection
+    {
+        $call = "movie?page=$page&sort_by=popularity.desc&vote_count.gte=500";
+
+        foreach ($filters as $filter => $value) {
+            $call .= "&$filter=$value";
+        }
+
+        return $this->cachedDiscover("$call");
+    }
+
+    /**
+     * @param  array<string, string>  $filters
+     * @return Collection<string, mixed>
+     *
+     * @throws ConnectionException
+     */
+    public function discoverSeries(array $filters, int $page = 1): Collection
+    {
+        $call = "tv?page=$page&sort_by=popularity.desc&vote_count.gte=500";
+
+        foreach ($filters as $filter => $value) {
+            $call .= "&$filter=$value";
+        }
+
+        return $this->cachedDiscover("$call");
+    }
+
+    /**
      * @return Collection<string, mixed>
      *
      * @throws ConnectionException
