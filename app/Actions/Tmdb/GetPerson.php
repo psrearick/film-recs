@@ -179,7 +179,8 @@ readonly class GetPerson
         return collect($cast)
             ->merge($crew)
             ->pluck('id')
-            ->map(fn (mixed $id): int => is_numeric($id) ? (int) $id : 0)
+            ->filter(fn (mixed $id): bool => is_numeric($id))
+            ->map(fn (mixed $id): int => (int) $id)
             ->unique()
             ->values()
             ->all();

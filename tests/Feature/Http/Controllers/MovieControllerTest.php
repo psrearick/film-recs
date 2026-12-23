@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AccessType;
 use App\Enums\CreditType;
 use App\Enums\TitleType;
 use App\Jobs\UpdateAttributeAffinities;
@@ -8,6 +9,7 @@ use App\Models\Person;
 use App\Models\Rating;
 use App\Models\Title;
 use App\Models\User;
+use App\Models\WatchProvider;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Queue;
@@ -197,6 +199,33 @@ test('refreshing a movie replaces its previous credits', function () {
 
     expect($movie->actors()->pluck('name')->sort()->values()->all())
         ->toBe(['Keanu Reeves', 'Laurence Fishburne']);
+});
+
+test('refreshing a movie replaces its previous watch providers in the synced region', function () {
+    $movie = Title::factory()->movie()->create([
+        'tmdb_id' => 603,
+        'metadata_fetched_at' => now()->subDays(60),
+    ]);
+    $formerProvider = WatchProvider::factory()->create(['name' => 'Former Provider']);
+    foreach (['US', 'CA'] as $region) {
+        $movie->watchProviders()->attach($formerProvider, [
+            'region' => $region,
+            'access_type' => AccessType::Buy,
+            'fetched_at' => now()->subDays(60),
+        ]);
+    }
+
+    fakeTmdbMovie(603);
+
+    $this->get(route('movie', 603))->assertOk();
+
+    expect($movie->watchProviders()->orderBy('name')->get()
+        ->map(fn (WatchProvider $provider) => [$provider->name, $provider->pivot->region, $provider->pivot->access_type])
+        ->all())->toBe([
+            ['Apple TV', 'US', 'rent'],
+            ['Former Provider', 'CA', 'buy'],
+            ['Netflix', 'US', 'subscription'],
+        ]);
 });
 
 test('a failed watch provider refresh rolls back the whole sync', function () {

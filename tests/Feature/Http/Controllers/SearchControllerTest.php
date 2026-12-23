@@ -133,3 +133,26 @@ test('a search query over the max length fails validation', function () {
     $response->assertStatus(422);
     $response->assertJsonValidationErrors('search');
 });
+
+test('movie and tv labels include the release year when it is known', function () {
+    fakeTmdbSearch([
+        ['id' => 603, 'media_type' => 'movie', 'title' => 'The Matrix', 'release_date' => '1999-03-30'],
+        ['id' => 1396, 'media_type' => 'tv', 'name' => 'Breaking Bad', 'first_air_date' => '2008-01-20'],
+        ['id' => 604, 'media_type' => 'movie', 'title' => 'Unreleased', 'release_date' => ''],
+    ]);
+
+    $response = $this->getJson(route('search', ['search' => 'a']));
+
+    $response->assertJsonPath('results.*.label', ['The Matrix (1999)', 'Breaking Bad (2008)', 'Unreleased']);
+});
+
+test('a movie or tv result without a localized title falls back to its original title', function () {
+    fakeTmdbSearch([
+        ['id' => 129, 'media_type' => 'movie', 'original_title' => 'Sen to Chihiro'],
+        ['id' => 1429, 'media_type' => 'tv', 'original_name' => 'Shingeki no Kyojin'],
+    ]);
+
+    $response = $this->getJson(route('search', ['search' => 'a']));
+
+    $response->assertJsonPath('results.*.label', ['Sen to Chihiro', 'Shingeki no Kyojin']);
+});

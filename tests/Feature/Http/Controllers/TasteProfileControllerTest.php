@@ -241,3 +241,28 @@ test('another user\'s ratings and affinities are left out of the profile', funct
         ->where('genres', [])
         ->where('updatedAt', null));
 });
+
+test('a well-supported affinity outranks a stronger one backed by fewer ratings', function () {
+    $user = User::factory()->create();
+    foreach ([
+        ['name' => 'heist', 'affinity_score' => 3.0, 'sample_size' => 5],
+        ['name' => 'time travel', 'affinity_score' => 2.0, 'sample_size' => 45],
+        ['name' => 'zombie', 'affinity_score' => -3.0, 'sample_size' => 5],
+        ['name' => 'musical', 'affinity_score' => -2.0, 'sample_size' => 45],
+    ] as $affinity) {
+        AttributeAffinity::factory()->for($user)->create([
+            'attribute_type' => AttributeType::Keyword,
+            'attribute_id' => Keyword::factory()->create(['name' => $affinity['name']])->id,
+            'affinity_score' => $affinity['affinity_score'],
+            'sample_size' => $affinity['sample_size'],
+        ]);
+    }
+
+    $response = $this->actingAs($user)->get(route('taste-profile'));
+
+    $response->assertInertia(fn ($page) => $page
+        ->where('keywords.favored.0.label', 'time travel')
+        ->where('keywords.favored.1.label', 'heist')
+        ->where('keywords.disfavored.0.label', 'musical')
+        ->where('keywords.disfavored.1.label', 'zombie'));
+});
