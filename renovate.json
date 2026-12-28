@@ -5,6 +5,7 @@
         "php": "8.5.*"
     },
     "schedule": ["on monday"],
+    "prHourlyLimit": 0,
     "minimumReleaseAge": "14 days",
     "internalChecksFilter": "strict",
     "osvVulnerabilityAlerts": true,
