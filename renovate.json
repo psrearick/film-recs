@@ -10,7 +10,8 @@
     "osvVulnerabilityAlerts": true,
     "lockFileMaintenance": {
         "enabled": true,
-        "schedule": ["on monday"]
+        "schedule": ["on monday"],
+        "minimumReleaseAge": null
     },
     "packageRules": [
         {
