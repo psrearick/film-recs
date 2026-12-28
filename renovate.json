@@ -2,7 +2,8 @@
     "$schema": "https://docs.renovatebot.com/renovate-schema.json",
     "extends": ["config:recommended"],
     "constraints": {
-        "php": "8.6.*"
+        "php": "8.5.*",
+        "npm": "^11"
     },
     "schedule": ["on monday"],
     "prHourlyLimit": 0,
@@ -36,6 +37,12 @@
             "description": "Boost updates regenerate CLAUDE.md, AGENTS.md and the agent skill files, so always review them by hand.",
             "matchPackageNames": ["laravel/boost"],
             "automerge": false
+        },
+        {
+            "description": "Change the constraints above by hand: php must match Sail and CI, and npm stays on 11 because npm 12 fails lock file updates with EALLOWREMOTE (npm/cli#9800).",
+            "matchManagers": ["renovate-config"],
+            "matchDepTypes": ["tool-constraint"],
+            "enabled": false
         }
     ]
 }
