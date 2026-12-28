@@ -6,11 +6,11 @@ use App\Actions\Tmdb\Traits\MapsProviders;
 use App\Integrations\TmdbClient;
 use Illuminate\Http\Client\ConnectionException;
 
-class GetAllSeriesProviders
+readonly class GetAllSeriesProviders
 {
     use MapsProviders;
 
-    public function __construct(private readonly TmdbClient $tmdb) {}
+    public function __construct(private TmdbClient $tmdb) {}
 
     /**
      * @return array<array<string, mixed>>

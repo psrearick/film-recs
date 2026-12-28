@@ -12,7 +12,7 @@ Phases 0–3 are done: TMDb sync, search, ratings, streaming services, and the t
 
 Build these in order. Each one builds on the one before.
 
-- [ ] **Add TMDb discover methods to `TmdbClient`**
+- [x] **Add TMDb discover methods to `TmdbClient`**
     - What: Add `discoverMovies(array $filters, int $page = 1)` and `discoverSeries(...)`. Pass through `with_genres`, `with_cast`, `with_crew`, `with_people`, `with_keywords`, `sort_by` and a `vote_count.gte` floor. Reuse `cachedDiscover()` with the cache key built from the query string. Add matching actions in `app/Actions/Tmdb/` (like `GetPopularMovies`) that map results to the same shape (`tmdb_id`, etc.).
     - Where: `app/Integrations/TmdbClient.php`, `app/Actions/Tmdb/`
     - Done when: a feature test with `Http::fake()` shows the filters reach the request and the results map correctly.

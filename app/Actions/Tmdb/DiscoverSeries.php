@@ -6,11 +6,11 @@ use App\Actions\Tmdb\Traits\GetsSeries;
 use App\Integrations\TmdbClient;
 use Illuminate\Http\Client\ConnectionException;
 
-class DiscoverSeries
+readonly class DiscoverSeries
 {
     use GetsSeries;
 
-    public function __construct(private readonly TmdbClient $tmdb) {}
+    public function __construct(private TmdbClient $tmdb) {}
 
     /**
      * @param  array<int>  $genres
