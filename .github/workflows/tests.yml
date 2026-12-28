@@ -23,7 +23,7 @@ jobs:
 
     services:
       mysql:
-        image: mysql:8.4 # Match your local MySQL version
+        image: mysql:26.7 # Match your local MySQL version
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
           MYSQL_DATABASE: testing
